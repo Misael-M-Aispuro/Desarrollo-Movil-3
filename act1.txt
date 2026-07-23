@@ -1,0 +1,15 @@
+var numero:Int; //Declaramos la variable de entrada como entero
+
+print("Ingresa un número:") //Solicitamos que se ingrese un número
+
+
+numero = Int(readLine()!)!    //Leemos el número ingresado 
+
+if numero % 2 == 0   /*Condicional que define si es par o impar el número ingresado
+                     mediante el residuo del número dividido por 2*/
+                     
+{ print("El número", numero,"es par") }  //En caso de que sea par
+
+else {  
+
+print ("El número", numero, "es impar") }  //Resultado en caso de que sea impar
