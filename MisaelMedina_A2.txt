@@ -1,0 +1,155 @@
+import Foundation // Carga las herramientas básicas del sistema como leer lo que se escribe en el teclado.
+
+// Aquí definimos la estructura del objeto Articulo
+struct Articulo {
+    let nombre: String   // Se define una propiedad del artículo llamada nombre de tipo cadena de caracteres
+    let cantidad: Int    // Se define una propiedad del artículo llamada cantidad de tipo entero
+}
+
+// Esta función sirve para agregar artículos nuevos al inventario.
+// Usamos "inout" para que los cambios que hagamos aquí se guarden en la lista principal de afuera.
+func registrarArticulos(inventario: inout [Articulo]) {
+    print("\n1. Registrar articulo\n")
+    print("Por favor escriba la cantidad de artículos que desea ingresar: ", terminator: "")
+    
+    // Pregunta cuántos productos diferentes vas a registrar en total y revisa que sea un número mayor a 0.
+    guard let entradaCantidad = readLine(), let totalArticulos = Int(entradaCantidad), totalArticulos > 0 else { 
+        print ("Cantidad no válida... regresando al menú")
+        return // Si el usuario escribe letras o un número negativo, se cancela y regresa al menú.
+    }
+    
+    print("\nRegistro de articulos\n")
+    print("Ingrese el nombre del artículo, posteriormente presione enter:\n")    
+    
+    // Este ciclo se repite la cantidad de veces que el usuario pidió arriba.
+    for i in 1...totalArticulos {
+        print("\nartículo \(i) a ingresar en el sistema: ", terminator: "")
+        
+        // Pide el nombre del producto y revisa que no se quede vacío.
+        guard let nombre = readLine(), !nombre.isEmpty else {
+            print ("Nombre inválido")
+            continue // Si hay error en el nombre, salta este artículo y pasa al siguiente sin romper el programa.
+        }
+        
+        print("\nIngrese la cantidad de este artículo\n") 
+        print ("Cantidad: ", terminator: "")
+        
+        // Pide la cantidad del producto y revisa que sea un número mayor o igual a 0.
+        guard let entradaStock = readLine(), let cantidad = Int(entradaStock), cantidad >= 0 else {
+            print ("Cantidad inválida")
+            continue // Si hay error en la cantidad, salta este artículo y pasa al siguiente.
+        }
+        
+        // Si el nombre y la cantidad están bien, crea el artículo con el molde creado desde el principio.
+        let nuevoArticulo = Articulo(nombre: nombre, cantidad: cantidad)
+        inventario.append(nuevoArticulo) // Guarda el nuevo artículo al final de la lista o más bien inventario.
+    }
+    
+    // Hace una pausa para que el usuario pueda ver el resultado antes de que se limpie la pantalla.
+    print ("\nPresione enter para regresar al menú principal...", terminator: "")
+    let _ = readLine()
+}
+
+// Esta función lee el inventario y nos muestra en pantalla todo lo que tiene guardado.
+func verListaArticulos(inventario: [Articulo]) {
+    print("\n2.Ver lista de artículos")
+    print("\nListado de productos")
+    
+    // Si la lista está vacía, avisa que no hay nada.
+    if inventario.isEmpty {
+        print("No hay artículos registrados en el inventario")
+    } else {
+        // Si hay cosas, recorre la lista una por una mostrando su número de posición, nombre y stock.
+        for (index, articulo) in inventario.enumerated() {
+            print("Artículo \(index + 1): \(articulo.nombre)")    
+            print("Cantidad: \(articulo.cantidad)\n")    
+        }
+    }
+    
+    // Hace una pausa en la pantalla.
+    print("Presiona enter para volver al menú principal...", terminator: "")
+    let _ = readLine()
+}
+
+// Esta función sirve para buscar un producto por su nombre y ver lo que hay en stock.
+func consultarExistencias(inventario: [Articulo]) {
+    print("\n3.Consultar artículos en existencias\n")
+    
+    // Si la lista está vacía, no tiene caso buscar; avisa al usuario y sale.
+    if inventario.isEmpty {
+        print("No hay artículos registrados en el sistema")
+        print("Presione enter para regresar al menú principal", terminator: "")
+        let _ = readLine()
+        return
+    }
+    
+    print("Ingrese el nombre del artículo que desea buscar\n\n", terminator: "")
+    
+    // Pide el nombre que se quiere buscar y revisa que el usuario sí haya escrito algo.
+    guard let busqueda = readLine(), !busqueda.isEmpty else {
+        print("Búsqueda inválida")
+        return
+    }
+    
+    // Busca en la lista el primer artículo cuyo nombre coincida. 
+    // Usamos "lowercased()" para que no importe si se escribe en maýusculas o minúsculas.
+    if let articuloEncontrado = inventario.first(where: { $0.nombre.lowercased() == busqueda.lowercased() }) {
+        print("\n---Artículo encontrado---")
+        print("Nombre: \(articuloEncontrado.nombre)")
+        print("Cantidad en existencia: \(articuloEncontrado.cantidad)\n")
+    } else {
+        // Si terminó de revisar toda la lista y no lo halló, avisa que no existe.
+        print("\nEl artículo '\(busqueda)' no se encuentra en el inventario.\n")
+    }
+    
+    // Hace una pausa en la pantalla.
+    print("Presione Enter para regresar al menú principal...", terminator: "")
+    let _ = readLine()    
+}
+
+// Aquí se controla todo el flujo. Une las funciones anteriores en una pantalla interactiva.
+func iniciarPrograma() {
+    var miInventario: [Articulo] = [] // Esta es la caja o lista real donde se guardará todo el inventario.
+    var continuar = true // Mientras esta variable sea "true" (verdadera), el menú se seguirá mostrando.
+    
+    while continuar {
+        print("\u{001B}[H\u{001B}[J", terminator: "") // Código especial para borrar todo lo que hay en la pantalla de la consola.
+        
+        // Se colocan las opciones disponibles en la pantalla.
+        print("\nMENU")
+        print("\n1. Registrar Articulos")
+        print("2. Ver lista de artículos.")
+        print("3. Consultar artículos en existencia")
+        print("4. Salir")
+        print("\nElige una opción (numero): ", terminator: "")
+        
+        // Lee la opción que escribió el usuario y revisa que sea un número entero válido.
+        if let entrada = readLine(), let opcion = Int(entrada) {
+            
+            // Evalúa el número que eligió el usuario y activa la función correspondiente.
+            switch opcion {
+            case 1: 
+                registrarArticulos(inventario: &miInventario) // Va a registrar se usa "&" porque se va a modificar la lista original.
+            case 2: 
+                verListaArticulos(inventario: miInventario)    // Va a mostrar el inventario completo.
+            case 3:
+                consultarExistencias(inventario: miInventario) // Va a buscar un producto específico.
+            case 4: 
+                print("Saliendo del programa...")
+                continuar = false // Cambia a "false" para que el ciclo "while" termine y el programa se cierre.
+            default:
+                print("Opción no válida. Intenta de nuevo.") // Si escribe un número como 7 u 8.
+                let _ = readLine() // Pausa para que el usuario alcance a leer el error antes de borrar pantalla.
+            }
+        } else {
+            print("Entrada inválida. Por favor, introduce un número.") // Si escribe letras en vez de números en el menú.
+            let _ = readLine() // Pausa para que alcance a leer el error.
+        }
+    }
+}
+
+// Esta línea llama a la función del menú para que todo empiece a correr.
+iniciarPrograma()
+
+// Este mensaje solo se ve cuando el usuario elige la opción 4 y se cierra el menú.
+print("\nFin del programa.")
